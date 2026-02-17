@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Blind Spots of AI: Interactive Research Report</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --accent-light: #ff6b8a;
+            --text: #f1f1f1;
+            --text-dim: #b0b0b0;
+            --card-bg: #0f3460;
+            --highlight: #ffd93d;
+            --success: #6BCB77;
+            --warning: #FF6B6B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 1;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            padding: 4rem 2rem 3rem;
+            position: relative;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        .nav-pills {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 3rem 0;
+            padding: 0 1rem;
+        }
+
+        .nav-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            font-size: 0.95rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-pill:hover {
+            background: rgba(233, 69, 96, 0.2);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .nav-pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(15, 52, 96, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            border-color: rgba(233, 69, 96, 0.3);
+        }
+
+        h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent-light);
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.6rem;
+            margin: 2rem 0 1rem;
+            color: var(--highlight);
+            font-weight: 600;
+        }
+
+        .evidence-list {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .evidence-list li {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .evidence-list li::before {
+            content: '●';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .stat-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1em;
+            margin: 0 0.2rem;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .limitation-box {
+            background: rgba(255, 107, 107, 0.1);
+            border-left: 4px solid var(--warning);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .limitation-box:hover {
+            background: rgba(255, 107, 107, 0.15);
+            transform: translateX(5px);
+        }
+
+        .glossary-term {
+            background: rgba(255, 217, 61, 0.1);
+            border-left: 4px solid var(--highlight);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .glossary-term:hover {
+            background: rgba(255, 217, 61, 0.15);
+        }
+
+        .glossary-term h4 {
+            color: var(--highlight);
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+
+        .structural-section {
+            background: linear-gradient(135deg, rgba(107, 203, 119, 0.1), rgba(107, 203, 119, 0.05));
+            border-left: 4px solid var(--success);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+        }
+
+        .structural-section h4 {
+            color: var(--success);
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.15), rgba(233, 69, 96, 0.05));
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            padding: 2rem;
+            margin: 2rem 0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(233, 69, 96, 0.1));
+            transform: translateX(10px);
+        }
+
+        .question-card h4 {
+            color: var(--accent-light);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-family: 'Crimson Pro', serif;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .question-card h4::before {
+            content: '?';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 50%;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            color: var(--text-dim);
+        }
+
+        .question-card.expanded .answer {
+            max-height: 1000px;
+            margin-top: 1rem;
+        }
+
+        .synthesis-box {
+            background: linear-gradient(135deg, rgba(255, 217, 61, 0.2), rgba(255, 217, 61, 0.05));
+            border: 2px solid var(--highlight);
+            padding: 2.5rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .synthesis-box::before {
+            content: '💡';
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 3rem;
+            opacity: 0.2;
+        }
+
+        .risk-alert {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 107, 107, 0.05));
+            border: 2px solid var(--warning);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+        }
+
+        .risk-alert h4 {
+            color: var(--warning);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            font-family: 'Crimson Pro', serif;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .risk-alert h4::before {
+            content: '⚠️';
+            font-size: 1.5rem;
+        }
+
+        .truth-check {
+            background: linear-gradient(135deg, rgba(107, 203, 119, 0.2), rgba(107, 203, 119, 0.05));
+            border: 2px solid var(--success);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+        }
+
+        .truth-check h3 {
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .truth-check h3::before {
+            content: '✓';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: var(--success);
+            border-radius: 50%;
+            color: white;
+            font-weight: 700;
+        }
+
+        .check-item {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-dim);
+        }
+
+        .researcher-note {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            font-style: italic;
+        }
+
+        .researcher-note h3::before {
+            content: '📝';
+            margin-right: 0.5rem;
+        }
+
+        /* Bias Types */
+        .bias-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .bias-card {
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bias-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+        }
+
+        .bias-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .bias-human {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.15), rgba(255, 152, 0, 0.05));
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+        .bias-human::before { background: #FF9800; }
+        .bias-human .bias-icon { color: #FF9800; }
+        .bias-human h3 { color: #FF9800; margin-top: 0.5rem; }
+
+        .bias-algo {
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.15), rgba(156, 39, 176, 0.05));
+            border: 1px solid rgba(156, 39, 176, 0.3);
+        }
+        .bias-algo::before { background: #9C27B0; }
+        .bias-algo .bias-icon { color: #CE93D8; }
+        .bias-algo h3 { color: #CE93D8; margin-top: 0.5rem; }
+
+        .bias-data {
+            background: linear-gradient(135deg, rgba(0, 188, 212, 0.15), rgba(0, 188, 212, 0.05));
+            border: 1px solid rgba(0, 188, 212, 0.3);
+        }
+        .bias-data::before { background: #00BCD4; }
+        .bias-data .bias-icon { color: #00BCD4; }
+        .bias-data h3 { color: #00BCD4; margin-top: 0.5rem; }
+
+        .bias-icon {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .causes-list {
+            list-style: none;
+            margin-top: 1.25rem;
+        }
+
+        .causes-list li {
+            padding: 0.5rem 0 0.5rem 1.75rem;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        .causes-list li:last-child { border-bottom: none; }
+
+        .bias-human .causes-list li::before { content: '▸'; position: absolute; left: 0; color: #FF9800; }
+        .bias-algo .causes-list li::before  { content: '▸'; position: absolute; left: 0; color: #CE93D8; }
+        .bias-data .causes-list li::before  { content: '▸'; position: absolute; left: 0; color: #00BCD4; }
+
+        .bias-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .bias-human .bias-tag { background: rgba(255,152,0,0.2); color: #FF9800; border: 1px solid rgba(255,152,0,0.4); }
+        .bias-algo .bias-tag  { background: rgba(156,39,176,0.2); color: #CE93D8; border: 1px solid rgba(156,39,176,0.4); }
+        .bias-data .bias-tag  { background: rgba(0,188,212,0.2); color: #00BCD4; border: 1px solid rgba(0,188,212,0.4); }
+
+        .connection-banner {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.15), rgba(15, 52, 96, 0.6));
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .connection-banner p { color: var(--text-dim); margin-top: 0.75rem; font-size: 1rem; }
+
+        /* Article Review Section */
+        .article-wrapper {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #dce7f5;
+            max-height: 520px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .article-wrapper::-webkit-scrollbar { width: 6px; }
+        .article-wrapper::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
+        .article-wrapper::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+        .article-wrapper h4 {
+            font-size: 1.3rem;
+            color: var(--accent-light);
+            margin: 2rem 0 0.75rem;
+            font-weight: 700;
+        }
+
+        .article-wrapper h4:first-child { margin-top: 0; }
+
+        .article-wrapper p { margin-bottom: 1rem; }
+
+        .highlight-human   { background: rgba(255, 152, 0, 0.25);  border-radius: 3px; padding: 0 3px; cursor: pointer; transition: background 0.2s; }
+        .highlight-algo    { background: rgba(156, 39, 176, 0.25); border-radius: 3px; padding: 0 3px; cursor: pointer; transition: background 0.2s; }
+        .highlight-data    { background: rgba(0, 188, 212, 0.25);  border-radius: 3px; padding: 0 3px; cursor: pointer; transition: background 0.2s; }
+
+        .highlight-human:hover { background: rgba(255, 152, 0, 0.5); }
+        .highlight-algo:hover  { background: rgba(156, 39, 176, 0.5); }
+        .highlight-data:hover  { background: rgba(0, 188, 212, 0.5); }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .legend-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        .swatch-human { background: rgba(255, 152, 0, 0.5); border: 2px solid #FF9800; }
+        .swatch-algo  { background: rgba(156, 39, 176, 0.5); border: 2px solid #CE93D8; }
+        .swatch-data  { background: rgba(0, 188, 212, 0.5);  border: 2px solid #00BCD4; }
+
+        .notes-area {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            color: var(--text);
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: 1rem;
+            line-height: 1.7;
+            resize: vertical;
+            min-height: 140px;
+            transition: border-color 0.3s ease;
+        }
+
+        .notes-area:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .notes-area::placeholder { color: var(--text-dim); }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            color: white;
+            border: none;
+            padding: 0.9rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(233,69,96,0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(233,69,96,0.5);
+        }
+
+        .saved-notes {
+            margin-top: 1.5rem;
+        }
+
+        .saved-note-item {
+            background: rgba(255,255,255,0.05);
+            border-left: 4px solid var(--accent);
+            border-radius: 0 10px 10px 0;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            position: relative;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .saved-note-item .note-meta {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 0.35rem;
+        }
+
+        .delete-note {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .delete-note:hover { color: var(--warning); }
+
+        .tooltip {
+            position: fixed;
+            background: rgba(10, 20, 40, 0.97);
+            border: 1px solid rgba(233,69,96,0.5);
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            max-width: 280px;
+            z-index: 9999;
+            pointer-events: none;
+            display: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            line-height: 1.5;
+        }
+
+        .tooltip.visible { display: block; }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                padding: 2rem 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .nav-pills {
+                gap: 0.5rem;
+            }
+
+            .nav-pill {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            h2 {
+                font-size: 1.8rem;
+            }
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="noise"></div>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="container">
+        <header>
+            <h1>The Blind Spots of Artificial Intelligence</h1>
+            <div class="subtitle">An Interactive Annotation Report on AI Bias in Skin Cancer Diagnosis</div>
+        </header>
+
+        <nav class="nav-pills">
+            <button class="nav-pill active" onclick="showSection('overview')">Overview</button>
+            <button class="nav-pill" onclick="showSection('evidence')">Key Evidence</button>
+            <button class="nav-pill" onclick="showSection('glossary')">Glossary</button>
+            <button class="nav-pill" onclick="showSection('structure')">Structure</button>
+            <button class="nav-pill" onclick="showSection('critical')">Critical Inquiry</button>
+            <button class="nav-pill" onclick="showSection('synthesis')">Synthesis</button>
+            <button class="nav-pill" onclick="showSection('verification')">Truth Check</button>
+            <button class="nav-pill" onclick="showSection('biastypes')">Types of Bias</button>
+            <button class="nav-pill" onclick="showSection('articlereview')">Read the Article</button>
+        </nav>
+
+        <!-- Overview Section -->
+        <section id="overview" class="section active">
+            <div class="card">
+                <h2>Main Claim</h2>
+                <p style="font-size: 1.2rem; line-height: 1.8;">
+                    While AI shows promise in detecting skin cancer with accuracy comparable to dermatologists, 
+                    <strong style="color: var(--accent-light);">significant limitations</strong> related to dataset diversity, 
+                    interpretability, ethical concerns, and regulatory gaps <strong style="color: var(--warning);">prevent its safe 
+                    and equitable clinical integration</strong>.
+                </p>
+            </div>
+
+            <div class="card">
+                <h2>Article Context</h2>
+                <p>
+                    This report analyzes "The Blind Spots of Artificial Intelligence in Skin Cancer Diagnosis" by 
+                    Frasier et al. (2025), examining how AI systems designed to improve healthcare outcomes may 
+                    inadvertently perpetuate and amplify existing health disparities when deployed without addressing 
+                    fundamental bias issues.
+                </p>
+            </div>
+        </section>
+
+        <!-- Key Evidence Section -->
+        <section id="evidence" class="section">
+            <div class="card">
+                <h2>Key Statistical Evidence</h2>
+                
+                <h3>Survival Rates & Early Detection Impact</h3>
+                <p>
+                    Localized melanoma has approximately <span class="stat-badge">99%</span> five-year survival when 
+                    detected early, but this drops dramatically to <span class="stat-badge">75%</span> when spread to 
+                    regional lymph nodes and <span class="stat-badge">35%</span> when spread to distant organs.
+                </p>
+
+                <h3>AI Diagnostic Performance</h3>
+                <ul class="evidence-list">
+                    <li>
+                        AI models achieved sensitivity and specificity rates for melanoma detection often as high as 
+                        <span class="stat-badge">85%</span> in dermoscopy image analysis, comparable to dermatologists.
+                    </li>
+                    <li>
+                        A deep convolutional neural network-based system achieved <span class="stat-badge">90.3%</span> 
+                        sensitivity and <span class="stat-badge">89.9%</span> specificity in analyzing suspicious pigmented 
+                        lesions, matching dermatologist accuracy.
+                    </li>
+                    <li>
+                        DermaSensor reported <span class="stat-badge">95.5%</span> sensitivity and <span class="stat-badge">32.5%</span> 
+                        specificity in a 2023 prospective study, leading to FDA authorization in 2024.
+                    </li>
+                </ul>
+
+                <h3>Real-World Performance Issues</h3>
+                <p>
+                    Studies reported false-positive or false-negative predictions in <span class="stat-badge">6.5-22%</span> 
+                    of skin lesion images captured repeatedly in the same setting, underscoring critical validation needs 
+                    before clinical deployment.
+                </p>
+            </div>
+
+            <div class="card">
+                <h2>Specific Limitations Identified</h2>
+                
+                <div class="limitation-box">
+                    <strong>Dataset Diversity</strong><br>
+                    Lack of diversity in training datasets limits efficacy in detecting skin cancers in individuals with 
+                    darker skin tones (Fitzpatrick types V-VI)
+                </div>
+
+                <div class="limitation-box">
+                    <strong>"Black Box" Problem</strong><br>
+                    AI functions with little transparency about decision-making processes, undermining physician trust
+                </div>
+
+                <div class="limitation-box">
+                    <strong>Rare Presentations</strong><br>
+                    AI struggles with atypical presentations (e.g., amelanocytic melanoma) that are underrepresented 
+                    in training datasets
+                </div>
+
+                <div class="limitation-box">
+                    <strong>Clinical Integration</strong><br>
+                    Absence of standardized protocols for integrating AI into clinical workflows
+                </div>
+
+                <div class="limitation-box">
+                    <strong>Regulatory Gaps</strong><br>
+                    Regulatory frameworks lag behind technological advancements, creating uncertainty about approval, 
+                    oversight, and liability
+                </div>
+
+                <div class="limitation-box">
+                    <strong>Real-World Variability</strong><br>
+                    Performance inconsistency in real-world settings versus controlled research environments 
+                    (6.5-22% false predictions reported)
+                </div>
+            </div>
+        </section>
+
+        <!-- Glossary Section -->
+        <section id="glossary" class="section">
+            <div class="card">
+                <h2>Domain Glossary</h2>
+                
+                <div class="glossary-term">
+                    <h4>Dermoscopy</h4>
+                    <p>
+                        A non-invasive imaging technique used to examine skin lesions in detail, typically using specialized 
+                        equipment that provides magnified views to help differentiate between benign and malignant lesions.
+                    </p>
+                </div>
+
+                <div class="glossary-term">
+                    <h4>Deep Learning</h4>
+                    <p>
+                        A subset of artificial intelligence involving neural networks trained on large datasets to recognize 
+                        patterns; in this context, deep learning algorithms analyze thousands of dermoscopic images to learn 
+                        to differentiate between benign and malignant skin lesions through pattern recognition.
+                    </p>
+                </div>
+
+                <div class="glossary-term">
+                    <h4>'Black Box' Algorithms</h4>
+                    <p>
+                        AI systems that achieve high diagnostic accuracy but offer little insight into the reasoning behind 
+                        their conclusions. In the medical context of this article, this lack of transparency undermines trust 
+                        among healthcare providers who cannot fully understand or verify the system's decision-making process, 
+                        which is particularly problematic given the high stakes of potential misdiagnosis.
+                    </p>
+                </div>
+
+                <div class="glossary-term">
+                    <h4>Amelanocytic Melanoma</h4>
+                    <p>
+                        A rare presentation of melanoma that lacks the pigmentation features (color characteristics) that many 
+                        AI models rely on for recognition, making it difficult for AI systems to detect since most training 
+                        datasets emphasize pigmented lesions.
+                    </p>
+                </div>
+
+                <div class="glossary-term">
+                    <h4>Fitzpatrick Skin Types</h4>
+                    <p>
+                        A classification system for human skin color ranging from Type I (very fair skin that always burns) 
+                        to Type VI (deeply pigmented dark brown to black skin). In this article, it specifically refers to 
+                        how AI models perform poorly on darker skin tones (Types V-VI) due to underrepresentation in training 
+                        datasets.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Structure Section -->
+        <section id="structure" class="section">
+            <div class="card">
+                <h2>Structural Analysis</h2>
+                
+                <div class="structural-section">
+                    <h4>(1) Background/Introduction</h4>
+                    <p>
+                        The article establishes that skin cancer, particularly melanoma, is a major global health concern 
+                        responsible for approximately 57,000 deaths worldwide in 2020. Early detection is critical because 
+                        survival rates drop dramatically once melanoma metastasizes. Traditional diagnostic methods relying 
+                        on visual inspection, dermoscopy, and biopsy are limited by clinician expertise, variability, and 
+                        time constraints. AI using deep learning has emerged as a promising tool to enhance diagnostic 
+                        accuracy and efficiency by rapidly analyzing dermoscopic images, with studies showing AI can match 
+                        or exceed dermatologist performance in melanoma detection.
+                    </p>
+                </div>
+
+                <div class="structural-section">
+                    <h4>(2) The Promise of AI</h4>
+                    <p>
+                        AI models have demonstrated comparable diagnostic accuracy to dermatologists, with sensitivity and 
+                        specificity rates often reaching 85% in analyzing dermoscopy images. These systems are trained on 
+                        large datasets containing thousands of skin lesion images and can evaluate new images quickly and 
+                        consistently. This offers potential solutions to human error and diagnostic variability. Given the 
+                        global shortage of dermatologists, particularly in rural and underserved areas, AI could enhance 
+                        access to life-saving diagnostic tools. Recent FDA authorization of DermaSensor in 2024 for primary 
+                        care settings (with 95.5% sensitivity) demonstrates AI's expanding clinical accessibility.
+                    </p>
+                </div>
+
+                <div class="structural-section">
+                    <h4>(3) The Limitations/Problems</h4>
+                    <p>
+                        Multiple critical limitations prevent safe AI integration. Most AI models are trained predominantly 
+                        on fair-skinned patients, leading to significant performance drops when tested on darker skin tones 
+                        (Fitzpatrick types V-VI) and failing to detect atypical presentations like melanoma on palms, soles, 
+                        or under nails. The "black box" nature of deep learning undermines physician trust since clinicians 
+                        cannot understand the reasoning behind AI decisions. Ethical concerns include data privacy risks, 
+                        potential reinforcement of existing healthcare biases, and uncertainty about data ownership and 
+                        patient consent. Operational challenges include inconsistent performance with varying image quality 
+                        (6.5-22% false predictions in real-world settings), lack of standardized clinical protocols, and the 
+                        need for continuous model updates. Regulatory frameworks remain underdeveloped, creating uncertainty 
+                        about liability when AI misdiagnoses cases.
+                    </p>
+                </div>
+
+                <div class="structural-section">
+                    <h4>(4) The Solutions</h4>
+                    <p>
+                        The article proposes several concrete solutions. For dataset diversity, expanding training datasets 
+                        to include comprehensive ranges of skin tones (particularly Fitzpatrick types V-VI), atypical lesion 
+                        locations (palms, soles, under nails), and rare cancer subtypes like amelanocytic melanoma; 
+                        fine-tuning models on diverse datasets like DDI has demonstrated performance scores nearly equalizing 
+                        between light and dark skin types. To address the "black box" problem, advocating for explainable AI 
+                        techniques that provide insight into decision-making processes. AI must function strictly as a 
+                        secondary decision-support tool rather than a replacement, with physicians maintaining complete control. 
+                        For operational implementation, rigorous validation through stress testing and establishing clear 
+                        clinical protocols. Regarding liability, clinicians should use AI as supportive tools to complement 
+                        expertise, though clear legal frameworks defining accountability must still be developed. Future 
+                        directions include adapting models for smartphone cameras, implementing "incremental learning" for 
+                        automatic adaptation, creating global standardized regulatory frameworks, and expanding AI to 
+                        treatment monitoring and prevention through wearable UV sensors.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Critical Inquiry Section -->
+        <section id="critical" class="section">
+            <div class="card">
+                <h2>Critical Inquiry: Discussion Questions</h2>
+                
+                <div class="question-card" onclick="toggleAnswer(this)">
+                    <h4>Who bears ethical and legal responsibility when an AI system misdiagnoses a skin cancer case?</h4>
+                    <div class="answer">
+                        <p>
+                            The article indicates this is an unresolved question creating significant uncertainty. Currently, 
+                            most AI systems are classified as decision support tools that assist but don't replace dermatologist 
+                            judgment. However, liability becomes complex as AI becomes more integrated into diagnostic processes. 
+                            The text states that "if a clinician relies on an AI recommendation and the decision results in harm 
+                            to the patient, issues of responsibility and liability in the context of medical malpractice come to 
+                            the forefront."
+                        </p>
+                        <p>
+                            To mitigate risks, clinicians should use AI models as supportive tools to complement clinical 
+                            expertise rather than relying solely on AI-driven recommendations. The article emphasizes the need 
+                            to establish clear legal and medical frameworks that define accountability and resolve liability 
+                            issues, but notes that such frameworks don't yet exist, particularly in regions like Europe which 
+                            lacks well-defined regulatory frameworks for AI liability.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="question-card" onclick="toggleAnswer(this)">
+                    <h4>How does dataset underrepresentation perpetuate systemic healthcare disparities?</h4>
+                    <div class="answer">
+                        <p>
+                            The article demonstrates that AI models trained predominantly on fair-skinned patients show 
+                            significant performance drops when tested on individuals with darker skin tones (Fitzpatrick types 
+                            V-VI). This creates diagnostic inaccuracies and poorer outcomes for darker-skinned individuals, who 
+                            already face healthcare disparities and often present with melanoma in atypical locations (palms, 
+                            soles, under nails) that are underrepresented in datasets.
+                        </p>
+                        <p>
+                            The text explicitly states that "AI models for early melanoma detection predominantly rely on 
+                            datasets from patients with lighter skin types, raising concerns about their ability to accurately 
+                            detect melanoma in patients with darker skin tones, who often present with more advanced and severe 
+                            disease stages." The ethical implication is clear: deploying these systems without addressing dataset 
+                            diversity risks "perpetuating disparities in skin cancer detection" and "exacerbating existing health 
+                            disparities rather than addressing them."
+                        </p>
+                        <p>
+                            Because AI models learn from data influenced by human decisions and existing inequities, they may 
+                            inadvertently perpetuate these biases, making it critical to improve dataset diversity before 
+                            widespread deployment.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="question-card" onclick="toggleAnswer(this)">
+                    <h4>How does the 'black box' nature conflict with informed consent and patient autonomy?</h4>
+                    <div class="answer">
+                        <p>
+                            The article explains that many deep learning models function as "black boxes" that achieve high 
+                            diagnostic accuracy but offer little insight into their reasoning. This opacity "undermines trust 
+                            among healthcare providers" who are reluctant to rely on systems they cannot fully understand or 
+                            verify. Critics argue this "poses significant ethical challenges, as it undermines the clinician's 
+                            moral responsibilities and erodes the foundation of trust central to the patient-physician relationship."
+                        </p>
+                        <p>
+                            In skin cancer detection, where stakes are high and misdiagnosis can have severe consequences, 
+                            transparency is essential. The lack of interpretability makes it difficult for physicians to explain 
+                            to patients why a particular diagnosis was reached or treatment recommended, potentially violating 
+                            principles of informed consent where patients have the right to understand the basis of medical 
+                            decisions affecting their care.
+                        </p>
+                        <p>
+                            The article suggests that improving interpretability through explainable AI techniques would foster 
+                            "greater collaboration between AI and dermatologists, ensuring that diagnoses and treatment decisions 
+                            are guided by both human expertise and the insights of machine learning" while preserving the 
+                            patient-physician trust relationship.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Synthesis Section -->
+        <section id="synthesis" class="section">
+            <div class="card">
+                <h2>Synthesis & Broader Implications</h2>
+                
+                <div class="synthesis-box">
+                    <h3>One-Sentence Summary</h3>
+                    <p style="font-size: 1.15rem; line-height: 1.8;">
+                        While AI demonstrates promising accuracy in skin cancer detection comparable to dermatologists, 
+                        its clinical integration is limited by dataset bias that disadvantages darker-skinned patients, 
+                        algorithmic opacity that undermines physician trust, unresolved ethical and liability concerns, 
+                        and inadequate regulatory frameworks—collectively illustrating how algorithmic bias in healthcare 
+                        AI can perpetuate and exacerbate existing health disparities rather than reduce them.
+                    </p>
+                </div>
+
+                <h3>Connection to Algorithmic Bias</h3>
+                <p>
+                    This article exemplifies a central concern in algorithmic bias: AI systems trained on non-representative 
+                    data will produce inequitable outcomes that mirror and amplify existing societal inequities. The documented 
+                    performance gaps between AI detection on light versus dark skin tones demonstrates that bias in AI is not 
+                    merely a technical problem but a social justice issue with life-or-death consequences.
+                </p>
+                <p>
+                    When datasets reflect historical inequities in medical research and healthcare access (such as the 
+                    overrepresentation of fair-skinned patients in dermatological image databases), AI models learn to 
+                    optimize for the majority group while systematically underperforming for marginalized populations. This 
+                    creates a feedback loop where underrepresented groups receive inferior diagnostic care, potentially 
+                    delaying life-saving early detection in populations already facing healthcare disparities.
+                </p>
+                <p>
+                    The article underscores that algorithmic bias is ultimately a human problem requiring human solutions: 
+                    conscious, deliberate efforts to diversify training data, transparent algorithmic design, robust regulatory 
+                    oversight, and ethical frameworks that prioritize equity alongside accuracy in AI deployment.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="risk-alert">
+                    <h4>Who Is Most at Risk?</h4>
+                    <p>
+                        <strong>Individuals with darker skin tones (Fitzpatrick skin types V-VI)</strong> are most at risk 
+                        from immediate deployment of current AI diagnostic tools. The article provides clear evidence that AI 
+                        models demonstrate "significant drops in accuracy when tested on the Diverse Dermatology Images (DDI) 
+                        dataset," with performance gaps "particularly pronounced in detecting lesions on darker-skinned individuals."
+                    </p>
+                    <p>
+                        This population faces a compounded risk because:
+                    </p>
+                    <ul class="evidence-list">
+                        <li>They are already underrepresented in training datasets, meaning the AI has less "experience" 
+                        recognizing their skin cancer presentations</li>
+                        <li>Melanoma in darker-skinned individuals often appears in atypical locations (palms, soles, under 
+                        nails) that are further underrepresented in training data</li>
+                        <li>These patients already "often present with more advanced and severe disease stages," meaning 
+                        misdiagnosis or delayed detection has even more serious consequences</li>
+                        <li>The article notes these populations already face existing healthcare disparities that would be 
+                        exacerbated rather than alleviated by biased AI deployment</li>
+                    </ul>
+                    <p>
+                        The data bias problem directly maps to the Fitzpatrick scale classifications, where AI optimizes for 
+                        lighter skin types (I-IV) at the expense of accuracy for types V-VI, creating a dangerous situation 
+                        where the technology meant to democratize healthcare access actually widens existing health equity gaps.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Truth Check Section -->
+        <section id="verification" class="section">
+            <div class="card">
+                <div class="truth-check">
+                    <h3>Verification: The Truth Check</h3>
+                    <p>
+                        This report underwent rigorous fact-checking to ensure accuracy and avoid AI hallucination. 
+                        Here's what was verified:
+                    </p>
+                </div>
+
+                <div class="check-item">
+                    <strong style="color: var(--success);">✓ The Numbers Game - VERIFIED</strong>
+                    <p>All statistics were cross-referenced with the original article:</p>
+                    <ul style="margin-top: 0.5rem; margin-left: 1.5rem;">
+                        <li><strong>99%</strong> five-year survival rate - Found on page 2</li>
+                        <li><strong>75%</strong> and <strong>35%</strong> survival rates - Found on page 2</li>
+                        <li><strong>85%</strong> sensitivity/specificity - Found on page 2</li>
+                        <li><strong>90.3%</strong> and <strong>89.9%</strong> - Found on page 3</li>
+                        <li><strong>95.5%</strong> and <strong>32.5%</strong> - Found on page 5</li>
+                        <li><strong>6.5-22%</strong> false prediction rate - Found on page 4</li>
+                    </ul>
+                </div>
+
+                <div class="check-item">
+                    <strong style="color: var(--success);">✓ The "Generic" Trap - AVOIDED</strong>
+                    <p>
+                        Solutions section was enhanced to include specific, concrete recommendations from the text rather 
+                        than vague suggestions. Mentions specific datasets (DDI), specific techniques (explainable AI, 
+                        incremental learning), specific technologies (DermaSensor, wearable UV sensors), and specific 
+                        regulatory gaps (Europe's lack of liability frameworks).
+                    </p>
+                </div>
+
+                <div class="check-item">
+                    <strong style="color: var(--success);">✓ Definition Context - ACCURATE</strong>
+                    <p>
+                        The "Black Box" definition correctly captures both the technical aspect (lack of transparency in 
+                        decision-making) AND the medical context (undermines physician trust and patient-physician relationship), 
+                        matching the article's emphasis on this being particularly problematic in high-stakes medical decisions.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card researcher-note">
+                <h3>Researcher's Note</h3>
+                <p>
+                    [This is where you would add your 2-3 sentence reflection on: Did the AI miss anything? Did it 
+                    hallucinate a number? How did using the AI change how you read the article?]
+                </p>
+                <p style="margin-top: 1rem; color: var(--text-dim); font-size: 0.9rem;">
+                    <em>Note: This section should be completed by the student researcher based on their experience 
+                    working with AI to create this annotation report.</em>
+                </p>
+            </div>
+        </section>
+
+        <!-- Types of Bias Section -->
+        <section id="biastypes" class="section">
+            <div class="card">
+                <h2>Three Types of Bias in AI</h2>
+                <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+                    Understanding where bias comes from is the first step to fixing it. In AI healthcare tools, 
+                    bias rarely comes from a single source — it's usually a chain reaction where human bias 
+                    creates data bias, which then becomes algorithmic bias.
+                </p>
+
+                <div class="bias-grid">
+
+                    <!-- Human Bias -->
+                    <div class="bias-card bias-human">
+                        <span class="bias-icon">🧠</span>
+                        <span class="bias-tag">Human Bias</span>
+                        <h3>What It Is</h3>
+                        <p style="font-size: 0.95rem; color: var(--text-dim);">
+                            Human bias refers to the prejudices, blind spots, and assumptions that people bring 
+                            into research, data collection, and system design — often unconsciously. In AI, 
+                            humans make every foundational decision: who to study, what to measure, and what 
+                            counts as "normal."
+                        </p>
+                        <h3>What Causes It</h3>
+                        <ul class="causes-list">
+                            <li>Researchers historically studying predominantly white, Western, male populations</li>
+                            <li>Clinicians having more training and experience with certain patient demographics</li>
+                            <li>Implicit assumptions baked into study design (e.g., "typical" skin cancer looks a certain way)</li>
+                            <li>Funding priorities that favor diseases affecting majority populations</li>
+                            <li>Inter-observer variability — two doctors can diagnose the same lesion differently based on their experience</li>
+                        </ul>
+                        <h3>What It Causes</h3>
+                        <p style="font-size: 0.95rem; color: var(--text-dim);">
+                            When humans design AI systems with biased assumptions, those assumptions get frozen 
+                            into the system permanently. A doctor who has rarely seen melanoma on dark skin may 
+                            unconsciously label fewer such images as "concerning" in a training dataset — teaching 
+                            the AI to do the same.
+                        </p>
+                    </div>
+
+                    <!-- Algorithmic Bias -->
+                    <div class="bias-card bias-algo">
+                        <span class="bias-icon">⚙️</span>
+                        <span class="bias-tag">Algorithmic Bias</span>
+                        <h3>What It Is</h3>
+                        <p style="font-size: 0.95rem; color: var(--text-dim);">
+                            Algorithmic bias occurs when the rules, weights, and patterns that an AI model learns 
+                            produce systematically unfair or inaccurate results for certain groups. The algorithm 
+                            isn't "evil" — it simply optimizes for whatever patterns it saw most in training, 
+                            amplifying existing inequities.
+                        </p>
+                        <h3>What Causes It</h3>
+                        <ul class="causes-list">
+                            <li>Training on non-representative data (garbage in, garbage out)</li>
+                            <li>"Black box" model architectures that can't be audited or corrected</li>
+                            <li>Optimizing for average accuracy, which can hide poor performance on subgroups</li>
+                            <li>Feedback loops — if the AI is wrong about dark skin, fewer cases get flagged, so fewer appear in future data</li>
+                            <li>Lack of fairness metrics being measured during model evaluation</li>
+                        </ul>
+                        <h3>What It Causes</h3>
+                        <p style="font-size: 0.95rem; color: var(--text-dim);">
+                            Algorithmic bias results in AI systems that perform well on paper (high overall accuracy) 
+                            while failing badly for specific populations. In skin cancer detection, this means 
+                            darker-skinned patients are more likely to receive false negatives — being told they're 
+                            fine when they are not.
+                        </p>
+                    </div>
+
+                    <!-- Data Bias -->
+                    <div class="bias-card bias-data">
+                        <span class="bias-icon">🗄️</span>
+                        <span class="bias-tag">Data Bias</span>
+                        <h3>What It Is</h3>
+                        <p style="font-size: 0.95rem; color: var(--text-dim);">
+                            Data bias occurs when the dataset used to train an AI system does not accurately 
+                            represent the real-world population the system will be used on. It is the most 
+                            documented form of AI bias and directly drives algorithmic bias.
+                        </p>
+                        <h3>What Causes It</h3>
+                        <ul class="causes-list">
+                            <li>Collecting images predominantly from academic medical centers in wealthy, mostly white countries</li>
+                            <li>Skin cancer being more common and better-documented in lighter-skinned populations, skewing available images</li>
+                            <li>Rare presentations (e.g., amelanocytic melanoma, palms/soles lesions) excluded or undersampled</li>
+                            <li>No diversity requirements or checks during dataset curation</li>
+                            <li>Historical underrepresentation of minority groups in clinical trials and research databases</li>
+                        </ul>
+                        <h3>What It Causes</h3>
+                        <p style="font-size: 0.95rem; color: var(--text-dim);">
+                            Data bias directly causes the performance gaps seen in this article. Models like 
+                            ModelDerm, DeepDerm, and HAM10000 showed significant accuracy drops on darker skin 
+                            tones specifically because those skin tones were underrepresented in training data. 
+                            The AI simply never learned to "see" them properly.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="connection-banner">
+                    <h3 style="margin-top: 0; color: var(--accent-light);">🔗 How They Connect</h3>
+                    <p>
+                        These three biases form a chain: <strong style="color: #FF9800;">Human bias</strong> shapes what data gets collected 
+                        → <strong style="color: #00BCD4;">Data bias</strong> distorts what the AI learns 
+                        → <strong style="color: #CE93D8;">Algorithmic bias</strong> embeds inequity into automated decisions at scale. 
+                        Breaking any link in this chain is critical to building fair AI.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Read the Article Section -->
+        <section id="articlereview" class="section">
+            <div class="card">
+                <h2>Read the Article — Find the Bias</h2>
+                <p style="color: var(--text-dim); margin-bottom: 1.5rem;">
+                    Read through the article below. Passages that contain evidence of bias are <strong>highlighted</strong> 
+                    — hover over them to see what type of bias they represent. Take notes on what you find using the 
+                    notebook at the bottom.
+                </p>
+
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-swatch swatch-human"></div> Human Bias</div>
+                    <div class="legend-item"><div class="legend-swatch swatch-algo"></div> Algorithmic Bias</div>
+                    <div class="legend-item"><div class="legend-swatch swatch-data"></div> Data Bias</div>
+                </div>
+
+                <div class="article-wrapper">
+                    <h4>Abstract</h4>
+                    <p>
+                        Artificial intelligence (AI) has emerged as a promising tool in the detection of skin cancer, 
+                        particularly melanoma, through the use of deep learning algorithms trained on vast datasets of 
+                        dermoscopic images. While early results suggest that AI systems can match or even exceed the 
+                        diagnostic accuracy of dermatologists, significant limitations hinder their clinical integration 
+                        and broader application. <span class="highlight-data" data-tip="Data Bias: Training datasets lack diversity in skin tone representation, causing AI to perform worse on patients with darker skin.">One major challenge remains the lack of diversity in training datasets, 
+                        which limits AI's efficacy in detecting skin cancers in individuals with darker skin tones, 
+                        leading to potential disparities in diagnostic accuracy.</span> Another limitation lies in the 
+                        interpretability of AI decisions, as <span class="highlight-algo" data-tip="Algorithmic Bias: 'Black box' algorithms can't explain their reasoning, hiding potential biases from clinicians and preventing correction.">many deep learning algorithms function as "black boxes" 
+                        with little transparency about how they reach specific conclusions.</span> This lack of explainability 
+                        can undermine physician trust and hinder the adoption of AI in clinical practice. Additionally, 
+                        <span class="highlight-data" data-tip="Data Bias: Rare or atypical presentations are underrepresented in training data, making AI unreliable for diagnosing them.">AI tools often struggle with rare or atypical presentations of skin cancer, which are 
+                        underrepresented in the training datasets, increasing the risk of misdiagnosis.</span>
+                    </p>
+
+                    <h4>Introduction</h4>
+                    <p>
+                        Despite the advancements of AI usage in skin cancer detection, its limitations are deeply rooted 
+                        in the imbalance of training datasets and the diverse epidemiological factors influencing skin 
+                        cancer incidence. <span class="highlight-human" data-tip="Human Bias: Researchers chose to build datasets around fair-skinned populations, reflecting a human decision about whose data matters.">Most AI models are developed using images of fair-skinned patients, 
+                        reflecting the higher prevalence of skin cancer in lighter-skinned populations due to UV radiation 
+                        damage.</span> However, this approach fails to account for the unique presentations of skin cancer in 
+                        individuals with darker skin tones, <span class="highlight-data" data-tip="Data Bias: Melanoma presentations in darker-skinned individuals (palms, soles) are absent from most training datasets.">who often develop lesions in atypical locations such as 
+                        the palms and soles.</span> <span class="highlight-data" data-tip="Data Bias: Because training data skews toward certain populations, AI accuracy decreases for underrepresented ethnic groups.">This lack of diversity in training data contributes to diagnostic 
+                        inaccuracies and exacerbates health disparities.</span>
+                    </p>
+
+                    <h4>Dataset Diversity and Model Generalizability</h4>
+                    <p>
+                        A critical obstacle to the effectiveness of AI in skin cancer detection is the lack of diverse 
+                        and representative training datasets. Most AI models have been developed using images 
+                        predominantly from fair-skinned populations with typical skin cancer presentations, limiting their 
+                        ability to perform accurately across diverse patient groups. <span class="highlight-data" data-tip="Data Bias: Melanoma in darker-skinned patients often appears in unusual locations — data that is almost entirely absent from AI training sets.">Melanoma, for instance, frequently 
+                        presents differently in darker-skinned individuals, often appearing on less sun-exposed areas 
+                        such as the soles of the feet or under the nails.</span> <span class="highlight-algo" data-tip="Algorithmic Bias: When tested on the DDI diverse dataset, AI models showed significant accuracy drops — a direct result of biased training data becoming embedded in model weights.">A study evaluating leading AI models 
+                        such as ModelDerm, DeepDerm, and HAM10000 demonstrated this limitation, revealing significant 
+                        drops in accuracy when these models were tested on the Diverse Dermatology Images (DDI) dataset. 
+                        The performance gap was particularly pronounced in detecting lesions on darker-skinned individuals 
+                        (Fitzpatrick skin types V–VI).</span>
+                    </p>
+                    <p>
+                        <span class="highlight-data" data-tip="Data Bias: Amelanocytic melanoma lacks typical pigmentation features — because it's rare and underrepresented in training data, AI fails to learn to detect it.">AI systems often struggle with detecting rare presentations of skin cancer, such as amelanocytic 
+                        melanoma, which lacks the pigmentation features many models rely on for recognition.</span> This 
+                        limitation is not due to an inherent inability of AI to detect atypical presentations but rather 
+                        reflects the need for developers to consciously include diverse and representative images in 
+                        training datasets.
+                    </p>
+
+                    <h4>Interpretability and Physician Collaboration</h4>
+                    <p>
+                        A significant challenge in the adoption of AI for skin cancer detection is the lack of 
+                        interpretability and transparency in its decision-making processes. <span class="highlight-algo" data-tip="Algorithmic Bias: When algorithms can't explain their reasoning, clinicians can't identify or correct biased patterns in their decisions.">Many deep learning models 
+                        function as "black boxes," meaning that while they achieve high diagnostic accuracy, they offer 
+                        little insight into the reasoning behind their conclusions.</span> This lack of transparency can 
+                        undermine trust among healthcare providers, who are often reluctant to rely on an opaque system 
+                        they cannot fully understand or verify.
+                    </p>
+                    <p>
+                        <span class="highlight-human" data-tip="Human Bias: Inter-observer variability shows that even human diagnosis is subject to bias based on clinician experience and subjective interpretation.">Visual assessment of pigmented lesions can vary significantly between different clinicians 
+                        (inter-observer variability) and even between the same clinician evaluating the same lesion at 
+                        different times (intra-observer variability). These inconsistencies arise from subjective 
+                        interpretation, differences in experience, and the subtle nature of many skin lesion presentations.</span>
+                    </p>
+
+                    <h4>Ethical and Operational Concerns</h4>
+                    <p>
+                        Beyond privacy concerns, <span class="highlight-human" data-tip="Human Bias: The biases that appear in AI systems originate from human decisions and societal inequities already present in healthcare data.">AI carries the risk of reinforcing existing biases in healthcare, 
+                        largely stemming from the underlying data rather than the AI algorithms themselves. Because AI 
+                        models are trained on datasets influenced by human decisions and existing inequities, they may 
+                        inadvertently perpetuate these biases.</span> <span class="highlight-algo" data-tip="Algorithmic Bias: If AI is trained mostly on certain populations, it embeds diagnostic inaccuracies for other groups at scale — multiplying the impact of the original human/data bias.">For instance, if AI systems are trained 
+                        predominantly on datasets representing specific populations or regions, they risk perpetuating 
+                        diagnostic inaccuracies and exacerbating healthcare inequalities, particularly for underrepresented 
+                        groups.</span>
+                    </p>
+                    <p>
+                        <span class="highlight-data" data-tip="Data Bias: The study by Daneshjou et al. directly demonstrates how training data skewed toward lighter skin types causes AI to fail patients with darker skin — often at more advanced disease stages.">Daneshjou et al. demonstrated this by showing that AI models for early melanoma detection 
+                        predominantly rely on datasets from patients with lighter skin types, raising concerns about their 
+                        ability to accurately detect melanoma in patients with darker skin tones, who often present with 
+                        more advanced and severe disease stages.</span>
+                    </p>
+
+                    <h4>Regulatory and Legal Challenges</h4>
+                    <p>
+                        The regulatory landscape for AI in healthcare is still in its infancy, creating uncertainty around 
+                        the approval, use, and monitoring of AI-based diagnostic tools. As AI becomes more advanced and 
+                        integrated into diagnostic processes, <span class="highlight-human" data-tip="Human Bias: Legal and institutional structures haven't caught up — reflecting a human failure to proactively govern technology fairly before deploying it.">questions of liability become increasingly complex — 
+                        specifically, who is accountable if an AI system misdiagnoses a case or fails to detect skin cancer.</span> 
+                        <span class="highlight-algo" data-tip="Algorithmic Bias: Europe's lack of defined AI liability frameworks means biased algorithms can be deployed with no accountability mechanism in place.">Europe currently lacks well-defined regulatory frameworks for AI liability, highlighting 
+                        inconsistencies in governance.</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📓 Your Research Notebook</h3>
+                <p style="color: var(--text-dim); margin-bottom: 1.25rem;">
+                    What bias did you spot? Did you find anything the highlights missed? Write your observations below 
+                    and save them as personal notes.
+                </p>
+                <textarea class="notes-area" id="noteInput" placeholder="e.g. 'I noticed the article mentions UV radiation damage is why fair-skinned populations are studied more — but that's still a human choice about framing. Could be human bias...'"></textarea>
+                <br>
+                <button class="submit-btn" onclick="saveNote()">Save Note</button>
+
+                <div class="saved-notes" id="savedNotes"></div>
+            </div>
+        </section>
+
+        <div class="tooltip" id="tooltip"></div>
+
+        <footer>
+            <p>Interactive Research Report | Created for Academic Study of AI Bias | 2025</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                Article: "The Blind Spots of Artificial Intelligence in Skin Cancer Diagnosis" by Frasier et al. (2025)
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            const pills = document.querySelectorAll('.nav-pill');
+            pills.forEach(pill => pill.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleAnswer(element) {
+            element.classList.toggle('expanded');
+        }
+
+        // Tooltip for highlighted article passages
+        const tooltip = document.getElementById('tooltip');
+        document.querySelectorAll('[data-tip]').forEach(el => {
+            el.addEventListener('mouseenter', (e) => {
+                tooltip.textContent = e.target.dataset.tip;
+                tooltip.classList.add('visible');
+            });
+            el.addEventListener('mousemove', (e) => {
+                let x = e.clientX + 15;
+                let y = e.clientY + 15;
+                if (x + 290 > window.innerWidth) x = e.clientX - 295;
+                if (y + 100 > window.innerHeight) y = e.clientY - 80;
+                tooltip.style.left = x + 'px';
+                tooltip.style.top  = y + 'px';
+            });
+            el.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('visible');
+            });
+        });
+
+        // Research notebook note saving
+        let notes = [];
+        function saveNote() {
+            const input = document.getElementById('noteInput');
+            const text = input.value.trim();
+            if (!text) return;
+            notes.unshift({ text, time: new Date().toLocaleTimeString() });
+            input.value = '';
+            renderNotes();
+        }
+
+        function deleteNote(index) {
+            notes.splice(index, 1);
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('savedNotes');
+            if (notes.length === 0) { container.innerHTML = ''; return; }
+            container.innerHTML = '<p style="font-weight:600; margin-bottom:0.75rem; color:var(--text-dim);">Your Saved Notes:</p>' +
+                notes.map((n, i) => `
+                    <div class="saved-note-item">
+                        <div class="note-meta">Saved at ${n.time}</div>
+                        <div>${n.text}</div>
+                        <button class="delete-note" onclick="deleteNote(${i})" title="Delete note">&#x2715;</button>
+                    </div>`).join('');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                const input = document.getElementById('noteInput');
+                if (document.activeElement === input) saveNote();
+            }
+        });
+
+        // Progress bar on scroll
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // Tooltip for highlighted article passages
+        const tooltip = document.getElementById('tooltip');
+
+        document.querySelectorAll('[data-tip]').forEach(el => {
+            el.addEventListener('mouseenter', (e) => {
+                tooltip.textContent = e.target.dataset.tip;
+                tooltip.classList.add('visible');
+            });
+            el.addEventListener('mousemove', (e) => {
+                const x = e.clientX + 14;
+                const y = e.clientY + 14;
+                const maxX = window.innerWidth - tooltip.offsetWidth - 20;
+                const maxY = window.innerHeight - tooltip.offsetHeight - 20;
+                tooltip.style.left = Math.min(x, maxX) + 'px';
+                tooltip.style.top  = Math.min(y, maxY) + 'px';
+            });
+            el.addEventListener('mouseleave', () => {
+                tooltip.classList.remove('visible');
+            });
+        });
+
+        // Note-saving system
+        let notes = [];
+
+        function saveNote() {
+            const input = document.getElementById('noteInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const note = {
+                id: Date.now(),
+                text,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            notes.push(note);
+            input.value = '';
+            renderNotes();
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            renderNotes();
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('savedNotes');
+            if (notes.length === 0) { container.innerHTML = ''; return; }
+            container.innerHTML = '<h3 style="margin-top:1.5rem;margin-bottom:1rem;">Saved Observations</h3>' +
+                notes.map(n => `
+                    <div class="saved-note-item">
+                        <div class="note-meta">Saved at ${n.time}</div>
+                        <div>${n.text}</div>
+                        <button class="delete-note" onclick="deleteNote(${n.id})" title="Delete note">✕</button>
+                    </div>
+                `).join('');
+        }
+
+        // Ctrl/Cmd+Enter to save note
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                const active = document.querySelector('.section.active');
+                if (active && active.id === 'articlereview') saveNote();
+            }
+        });
+    </script>
+</body>
+</html>
